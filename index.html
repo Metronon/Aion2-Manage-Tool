@@ -1978,7 +1978,7 @@
                 <div class="char-buttons-col">
                     <button class="action-btn" ${dExp120} oncontextmenu="spendAether(${index}, 120, 'exp', true, event)" onclick="spendAether(${index}, 120, 'exp', false, event)">원정(120)</button>
                     <button class="action-btn" ${dTrans120} oncontextmenu="spendAether(${index}, 120, 'trans', true, event)" onclick="spendAether(${index}, 120, 'trans', false, event)">초월(120)</button>
-                    <button class="action-btn action-btn-special" ${dTrans160} title="초월 160 소모 / 주 5회 (우클릭: 복구)" oncontextmenu="spendAether(${index}, 160, 'specialTrans', true, event)" onclick="spendAether(${index}, 160, 'specialTrans', false, event)">초월(160)</button>
+                    <button class="action-btn" ${dTrans160} title="초월 160 소모 (우클릭: 복구)" oncontextmenu="spendAether(${index}, 160, 'trans', true, event)" onclick="spendAether(${index}, 160, 'trans', false, event)">초월(160)</button>
                 </div>
 
                 <div class="col-center">
@@ -2090,30 +2090,7 @@
 
     function toggleSanc(charIndex, type) {
         let char = appData.characters[charIndex];
-        let cost = 160;
-        
-        if (!char[type]) {
-            if (char.basicAether + char.addAether < cost) {
-                return;
-            }
-            if (char.basicAether >= cost) {
-                char.basicAether -= cost;
-            } else {
-                let diff = cost - char.basicAether;
-                char.basicAether = 0;
-                char.addAether -= diff;
-            }
-            char[type] = true;
-        } else {
-            let emptyBasic = 840 - char.basicAether;
-            if (cost <= emptyBasic) {
-                char.basicAether += cost;
-            } else {
-                char.basicAether = 840;
-                char.addAether = Math.min(2000, char.addAether + (cost - emptyBasic));
-            }
-            char[type] = false;
-        }
+        char[type] = !char[type];
 
         saveData();
         render();
@@ -2229,10 +2206,6 @@
 
         if (!isRight) { 
             if (char.basicAether + char.addAether < cost) return; 
-            if (type === 'specialTrans' && appData.specialTrans <= 0) {
-                alert('초월 특별보상 주간 횟수(5회)를 이미 모두 소모했습니다.');
-                return;
-            }
 
             if (char.basicAether >= cost) {
                 char.basicAether -= cost;
@@ -2248,18 +2221,9 @@
             } else if (type === 'trans') {
                 appData.totalTrans++;
                 char.charTrans++;
-            } else if (type === 'specialTrans') {
-                appData.specialTrans = Math.max(0, appData.specialTrans - 1);
-                char.charSpecialTrans = (char.charSpecialTrans || 0) + 1;
-                appData.totalTrans++;
-                char.charTrans++;
             }
 
         } else { 
-            if (type === 'specialTrans' && (char.charSpecialTrans || 0) <= 0 && appData.specialTrans >= 5) {
-                return;
-            }
-
             let emptyBasic = 840 - char.basicAether;
             if (cost <= emptyBasic) {
                 char.basicAether += cost;
@@ -2272,11 +2236,6 @@
                 if(appData.totalExp > 0) appData.totalExp--;
                 if(char.charExp > 0) char.charExp--;
             } else if (type === 'trans') {
-                if(appData.totalTrans > 0) appData.totalTrans--;
-                if(char.charTrans > 0) char.charTrans--;
-            } else if (type === 'specialTrans') {
-                if(appData.specialTrans < 5) appData.specialTrans++;
-                if((char.charSpecialTrans || 0) > 0) char.charSpecialTrans--;
                 if(appData.totalTrans > 0) appData.totalTrans--;
                 if(char.charTrans > 0) char.charTrans--;
             }
